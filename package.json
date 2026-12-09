@@ -1,0 +1,41 @@
+{
+  "name": "downshift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Downshift — find out what your LLM workload should cost.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:init": "node scripts/init-db.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "pg": "8.13.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@tailwindcss/postcss": "4.1.11",
+    "@types/node": "22.10.5",
+    "@types/pg": "8.11.10",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "eslint": "9.18.0",
+    "eslint-config-next": "^15.5.29",
+    "tailwindcss": "4.1.11",
+    "typescript": "5.7.3",
+    "vitest": "2.1.8"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true,
+    "@tailwindcss/oxide@4.1.11": true,
+    "sharp@0.34.5": true
+  }
+}
