@@ -28,6 +28,31 @@ Next.js (Node runtime)
    Postgres (reports, leads, rate_limits, llm_usage)
 ```
 
+## Data flow, from a sentence to a report
+
+1. **Input.** The user types a paragraph in the intake box, or builds rows by
+   hand. Both paths produce the same `Workload` shape; the form keeps it in
+   `localStorage` so a reload does not lose work.
+2. **Extraction (optional).** `POST /api/intake` checks configuration, the
+   per-IP limits and the daily budget, then calls the LLM once with the paragraph
+   and a strict JSON Schema. The response is parsed, validated with Zod, and
+   unknown model ids are mapped to the provider's mid-tier with a visible note.
+   Nothing is computed here.
+3. **Calculation.** The form posts the workload to `POST /api/reports`. The route
+   re-validates it (never trusting the client), runs `computeReport`, and gets
+   pure numbers: baseline, five lever steps per line, a recommended model, three
+   comparison options and totals.
+4. **Persistence.** The report JSON and the workload are written to Postgres
+   under a short id. The write happens *before* any email is requested, so every
+   report has a URL immediately.
+5. **Report.** `/r/[id]` reads the stored artifact and server-renders it. The
+   page contains no email or company. Metadata, the OG image and the Twitter card
+   are all derived from the same stored JSON, so they cannot disagree.
+6. **Lead (optional).** `POST /api/leads` rate-limits, validates and stores the
+   email and company in a separate table, then sends one transactional email. If
+   email fails, the lead is still stored and the UI says so instead of claiming a
+   send.
+
 ## Why this layer
 
 The brief asks for a deployable TypeScript web app with an AI intake, a
@@ -205,8 +230,13 @@ Details and the exact command are in `README.md`.
 | Budget exhausted | 429 with an explanation; manual form unaffected. |
 | Unknown model in a stored report | `requireModel` throws at read time, which would 500 a report. Accepted: reports are written by the same catalog version. A migration would re-price old reports. |
 
-## What I would change at 1,000× traffic
+## What I would change at 10,000 reports a day
 
+That is roughly 250× the current target (1,200 reports a month), so the write
+path, not the engine, becomes the design problem:
+
+- Partition `reports` by month, keep the id index thin, and move reads to a
+  replica.
 - Move rate limits to Redis with a sliding window, and add a global token bucket
   in front of the LLM.
 - Make report reads cacheable at the edge with an `updated_at`-based tag.

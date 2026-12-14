@@ -148,10 +148,16 @@ requests before you switch".
 found: footer links at `text-faint` failed contrast (5.2:1 after the palette
 change, 100 accessibility), and the query was slow enough that the page had to be
 measured repeatedly to separate signal from noise. Wrote the 13 markdown
-documents, the CI workflow, the README with real screenshots, and the final
+documents, the CI workflow, the README with three real screenshots, and the final
 verification pass: lint, typecheck, 33 tests, production build, then a manual
 walk through create → report → share → lead → OG image. Re-checked `/api/health`
 with and without the LLM key.
+
+The last bug was a copy bug, not a code bug: a $13.50/month workload with an 87%
+saving was headlining "Cut 87% of your LLM bill" above a receipt that said we
+would save $11.80. The percentage was true and the impression was wrong. The
+hero now leads with the verdict and the dollars when the saving is small, and
+only uses the percentage when the absolute number is worth acting on.
 
 **Learned:** Performance scores on a laptop are a distribution, not a number.
 The same build measured 87, 89, 90 and 94 across four runs; the difference was

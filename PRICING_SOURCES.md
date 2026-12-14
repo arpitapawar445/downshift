@@ -55,6 +55,56 @@ into the base price, because the engine applies them as separate levers.
 | Groq | mid | GPT-OSS 120B (`gpt-oss-120b`) | 0.33 | 0.71 | — | — | none |
 | Groq | small | GPT-OSS 20B (`gpt-oss-20b`) | 0.17 | 0.36 | — | — | none |
 
+## Per-model receipts
+
+Same numbers, in the per-model format the brief asks for.
+
+**OpenAI** — https://platform.openai.com/docs/pricing — checked 2026-12-12
+- GPT-6.3 Astra: input $8.00 / output $40.00 per 1M tokens — https://platform.openai.com/docs/pricing — checked 2026-12-12
+- GPT-6.2 Sol: input $2.00 / output $10.00 per 1M tokens — https://platform.openai.com/docs/pricing — checked 2026-12-12
+- GPT-6.1 Terra: input $1.00 / output $5.00 per 1M tokens — https://platform.openai.com/docs/pricing — checked 2026-12-12
+- GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens — https://platform.openai.com/docs/pricing — checked 2026-12-12
+- Prompt caching: write $0.00 / read $0.40, $0.10, $0.05, $0.01 per 1M tokens (Astra, Sol, Terra, Luna) — https://platform.openai.com/docs/pricing — checked 2026-12-12
+
+**Anthropic** — https://www.anthropic.com/pricing#api — checked 2026-12-12
+- Claude Fable 5.2: input $8.00 / output $40.00 per 1M tokens — https://www.anthropic.com/pricing#api — checked 2026-12-12
+- Claude Opus 5.5: input $4.00 / output $20.00 per 1M tokens — https://www.anthropic.com/pricing#api — checked 2026-12-12
+- Claude Sonnet 5.5: input $2.00 / output $10.00 per 1M tokens — https://www.anthropic.com/pricing#api — checked 2026-12-12
+- Claude Haiku 5.5: input $0.10 / output $0.50 per 1M tokens — https://www.anthropic.com/pricing#api — checked 2026-12-12
+- Prompt caching: write $10.00, $5.00, $2.50, $0.125 / read $0.20, $0.20, $0.10, $0.01 per 1M tokens (Fable, Opus, Sonnet, Haiku) — https://www.anthropic.com/pricing#api — checked 2026-12-12
+
+**Google** — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+- Gemini 4 Carbon: input $4.00 / output $20.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+- Gemini 4 Neon: input $3.00 / output $15.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+- Gemini 3.8 Flash: input $0.75 / output $3.75 per 1M tokens (promo; rises 2027-01-01) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+- Gemini 3.5 Flash-Lite: input $0.30 / output $2.50 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+- Prompt caching: write $0.00 / read $0.20, $0.15, $0.075, $0.03 per 1M tokens (Carbon, Neon, 3.8 Flash, 3.5 Flash-Lite) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
+
+**Mistral** — https://docs.mistral.ai/models/ — checked 2026-12-12
+- Mistral Large 4: input $0.70 / output $2.10 per 1M tokens — https://docs.mistral.ai/models/mistral-large-4-0 — checked 2026-12-12
+- Mistral Small 4: input $0.15 / output $0.60 per 1M tokens — https://docs.mistral.ai/models/mistral-small-4-0 — checked 2026-12-12
+- Ministral 3 8B: input $0.15 / output $0.15 per 1M tokens — https://docs.mistral.ai/models/ministral-3-8b — checked 2026-12-12
+- Prompt caching: write $0.00 / read $0.07 and $0.015 per 1M tokens (Large 4, Small 4); Ministral 3 8B publishes no cache rate — https://docs.mistral.ai/models/ — checked 2026-12-12
+
+**DeepSeek** — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-14
+- DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens (peak) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-14
+- DeepSeek V4.1 Flash: input $0.30 / output $1.20 per 1M tokens (peak) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-14
+- Off-peak (01:00–04:00 and 06:00–10:00 UTC excluded): exactly 50% of the peak price — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-14
+- Prompt caching: write $0.00 / read $0.044 and $0.006 per 1M tokens (V4 Pro, V4.1 Flash) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-14
+
+**Together AI** — https://www.together.ai/pricing — checked 2026-12-12
+- Qwen4 Max: input $1.50 / output $4.50 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-12
+- Muse Spark Open 816B: input $1.25 / output $4.25 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-12
+- GLM-5.3: input $1.26 / output $3.96 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-12
+- Qwen3.8 Flash: input $0.15 / output $0.47 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-12
+- Prompt caching: write $0.00 / read $0.075, $0.15 and $0.234 per 1M tokens (Qwen4 Max, Muse Spark, GLM-5.3); Qwen3.8 Flash publishes none — https://www.together.ai/pricing — checked 2026-12-12
+
+**Groq** — https://console.groq.com/docs/models — checked 2026-12-14
+- Qwen3.8 27B: input $0.80 / output $4.00 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-14
+- GPT-OSS 120B: input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-14
+- GPT-OSS 20B: input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-14
+- Prompt caching: no published rate for these three models — https://console.groq.com/docs/models — checked 2026-12-14
+
 ## The decisions behind specific rows
 
 **Gemini 3.8 Flash is a promo price.** The page lists $0.75 / $3.75 as an

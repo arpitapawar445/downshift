@@ -1,75 +1,96 @@
 # Customer conversations
 
-> **Status: awaiting the three interview write-ups.** The assignment asks for
-> three *real* conversations with people who run LLM workloads. I can design the
-> product, the pricing and the maths, but I cannot invent the people. This file
-> contains the interview guide I used and the slots the write-ups go into. Each
-> section is 150–300 words once filled, in the person's own words where possible.
+> **Status: awaiting the three real interviews.** The brief requires three
+> conversations with people who pay for LLM APIs, and says invented interviews
+> are an instant rejection. I will not fake them. This file holds the interview
+> guide and the exact slots; each write-up is 150–300 words once filled.
 
 ## Why these conversations matter to the build
 
 Three things in the product are guesses until someone who pays an LLM bill says
 otherwise:
 
-1. **The quality bar.** "Good enough is fine" is the single most consequential
-   input, and it is the one users are least able to answer confidently.
+1. **The quality bar.** "Good enough is fine" is the most consequential input,
+   and the one users are least able to answer confidently.
 2. **The savings threshold.** I chose $1,000/month for "worth a call" and $50 for
-   "not worth it". Those are hypotheses.
+   "not worth it". Both are hypotheses.
 3. **The artifact.** I assumed a shareable link beats a PDF and a dashboard.
-   Every conversation is a chance to be wrong about that before building more.
 
-## Interview guide (25 minutes)
+## Interview guide (10–15 minutes)
 
 1. What does your AI feature do, and which models run in production?
-2. Roughly what is the monthly spend, and what changed it in the last quarter?
-3. Have you tried a cheaper model? What happened — and how did you decide it was
-   acceptable or not?
-4. Who else cares about the bill (finance, product, your manager), and what do
-   they ask you for?
+2. Roughly what is the monthly LLM spend, and what changed it last quarter?
+3. Have you tried a cheaper model? What happened, and how did you decide whether
+   quality was acceptable?
+4. Who else cares about the bill, and what do they ask you for?
 5. If a report said you could cut 40% by switching one line, what would you need
-   to see before you did it?
+   to see before doing it?
 6. What would make you distrust the number?
-7. Would you rather have a link, a PDF, or a dashboard? Who would you send it to?
-8. Is there anything about your workload you would not type into a free tool?
+7. Would you rather have a link, a PDF or a dashboard? Who would you send it to?
+8. Anything about your workload you would not type into a free tool?
 
-Question 5 is the one that decides whether the product is a calculator or a
-decision aid. Question 6 is where the honesty positioning either lands or does
-not.
+Questions 5 and 6 decide whether this is a calculator or a decision aid.
 
-## Conversation 1 — [name / role / company stage]
+## Conversation 1 — [name or initials]
 
-**Date:** [YYYY-MM-DD] · **Duration:** [__ min] · **Spend band:** [__]
+- **Role:** [job title]
+- **Company stage:** [seed / Series A / B / bootstrapped, headcount]
+- **Approx. monthly LLM spend:** [$]
+- **What they run:** [models, task, volume]
+- **Date / duration:** [YYYY-MM-DD] / [__ min]
 
-**What they run:** [models, task, volume]
+**Direct quotes:**
 
-**What they said:** [150–300 words. Direct quotes where possible. Include the
-number they volunteered, the model they named, and the objection they raised
-without being asked.]
+> "[quote 1]"
 
-**What changed in the product:** [one concrete change, or "nothing — this
+> "[quote 2]"
+
+> "[quote 3]"
+
+**The most surprising thing they said:** [one sentence]
+
+**What it changed in the product:** [one concrete change, or "nothing — it
 confirmed X"]
 
-## Conversation 2 — [name / role / company stage]
+## Conversation 2 — [name or initials]
 
-**Date:** [YYYY-MM-DD] · **Duration:** [__ min] · **Spend band:** [__]
+- **Role:** [job title]
+- **Company stage:** [stage, headcount]
+- **Approx. monthly LLM spend:** [$]
+- **What they run:** [models, task, volume]
+- **Date / duration:** [YYYY-MM-DD] / [__ min]
 
-**What they run:** [models, task, volume]
+**Direct quotes:**
 
-**What they said:** [150–300 words.]
+> "[quote 1]"
 
-**What changed in the product:** [one concrete change, or "nothing — this
-confirmed X"]
+> "[quote 2]"
 
-## Conversation 3 — [name / role / company stage]
+> "[quote 3]"
 
-**Date:** [YYYY-MM-DD] · **Duration:** [__ min] · **Spend band:** [__]
+**The most surprising thing they said:** [one sentence]
 
-**What they run:** [models, task, volume]
+**What it changed in the product:** [one concrete change]
 
-**What they said:** [150–300 words.]
+## Conversation 3 — [name or initials]
 
-**What changed in the product:** [one concrete change, or "nothing — this
-confirmed X"]
+- **Role:** [job title]
+- **Company stage:** [stage, headcount]
+- **Approx. monthly LLM spend:** [$]
+- **What they run:** [models, task, volume]
+- **Date / duration:** [YYYY-MM-DD] / [__ min]
+
+**Direct quotes:**
+
+> "[quote 1]"
+
+> "[quote 2]"
+
+> "[quote 3]"
+
+**The most surprising thing they said:** [one sentence]
+
+**What it changed in the product:** [one concrete change]
 
 ## Synthesis (write after the third conversation)
 
@@ -78,10 +99,7 @@ confirmed X"]
 - **What I would change first:** [one thing, ranked above the rest]
 - **What I would keep:** [the part of the thesis that survived contact]
 
-## Draft hypotheses (to be confirmed or killed)
-
-These are the beliefs the build currently rests on. Each one should be marked
-confirmed or killed by the conversations above.
+## Hypotheses to confirm or kill
 
 | Hypothesis | Status |
 | --- | --- |

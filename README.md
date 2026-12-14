@@ -1,17 +1,23 @@
 # Downshift
 
-**Find out what your LLM workload should cost — and which cheaper model still
-clears your quality bar.**
+**Downshift** is a free, no-login cost audit for engineering leads at 20–150
+person SaaS companies who pay $5k–$50k a month for LLM APIs. Paste your workload
+— or describe it in one sentence — and get a shareable report with today's bill,
+the cheapest model that still clears your quality bar for each task, and the
+caching, batch and routing savings you are leaving on the table. Every lever is
+measured on the bill the previous lever left behind, so the numbers add up and
+nothing is counted twice.
 
-Paste a paragraph or fill in your lines. Downshift shows today's bill, the
-cheapest model that is still good enough for each task, and the caching, batch
-and routing savings you are leaving on the table. Every lever is measured on the
-bill the previous lever left behind, so the numbers add up and nothing is
-counted twice.
+| Submission link | |
+| --- | --- |
+| Live deploy | _pending — deploy with the steps below and put the URL here_ |
+| Demo video | _pending — 2-minute walkthrough: intake → report → share → lead_ |
 
-![The intake page](docs/home.png)
+![The intake page, with the plain-English box above the manual form](docs/home.png)
 
-![A report](docs/report.png)
+![A report: headline savings, the receipt, the lever chart and per-line options](docs/report.png)
+
+![The methodology page explaining why the lever order matters](docs/methodology.png)
 
 ---
 
@@ -172,6 +178,42 @@ How the scores are protected: server components for everything except the form,
 no chart library, no web fonts, no third-party scripts, explicit labels on every
 control, `aria-live` on async status, visible focus rings, and a contrast floor
 of ~5:1 for small text.
+
+## Decisions
+
+Five trade-offs that shaped the build, and what each one costs.
+
+1. **Next.js App Router over a static SPA plus a separate API.** The report needs
+   a server-rendered page, per-report metadata, a dynamic OG image, a database
+   and an LLM key that must never reach the browser. Rejected: static hosting
+   (cannot store leads or hide the key) and two services (two deploys, two cold
+   starts, no benefit at this size). Cost: coupling to a fast-moving framework.
+   The engine, schema and store are plain TypeScript, so the UI could be replaced
+   in a day.
+
+2. **Postgres fixed windows over Redis for rate limits.** The database is already
+   a dependency, the write volume is trivial, and a `primary key (bucket,
+   window_start)` upsert is atomic. Cost: a fixed window lets a caller do 2× the
+   limit across a boundary. At $0.0004 per intake call that is acceptable;
+   a global token bucket is the upgrade at 1,000× traffic.
+
+3. **Store the report at creation, before asking for an email.** Gating the
+   artifact behind an email would raise the lead rate and kill the sharing loop
+   that produces cheap acquisition. Cost: reports are unlisted, not private, and
+   the README says so. Leads live in a separate table that no public query joins.
+
+4. **Hand-rolled bars, no chart library and no web fonts.** A 40 kB chart package
+   and a font request would cost more Lighthouse points than they buy. Cost: the
+   lever chart is less flexible than a real charting library, and the design is
+   system-font plain. Benefit: 90 Performance / 100 / 100 on mobile, and the
+   homepage ships no JavaScript except the form.
+
+5. **Quality tiers as a documented prior, not an eval.** The engine recommends
+   the cheapest model that clears the user's bar, using per-task tiers argued
+   from vendor docs and public benchmarks. An eval on the customer's data would
+   be better and is the first thing I would build next. Cost: a 99% saving can be
+   arithmetically right and practically wrong, so the report prints the
+   assumption and tells you to spot-check 100 requests.
 
 ## Known limitations
 
