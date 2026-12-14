@@ -125,8 +125,8 @@ receipt and links to the report. No images, no tracking pixel, one button.
 
 - `$2,304/month` in 160px lime, `/month` beside it.
 - Caption: `99% less LLM spend, found in one pass`
-- Footer: `Free LLM cost audit · 6 providers · no login` (update the count when
-  the catalog changes)
+- Footer: `Free LLM cost audit · 7 providers · no login`, rendered from
+  `PROVIDERS` so it cannot drift when the catalog changes
 
 The card is the ad. It has to be legible at 400px wide in a Slack preview, which
 is why there is exactly one number and no chart.

@@ -1,7 +1,8 @@
 # Pricing sources
 
 Every number in `lib/engine/models.ts` came from a provider's own page, read on
-**2026-12-12**. Nothing here is scraped from a blog, an aggregator, or a
+**2026-12-12** (DeepSeek and Groq were re-read on **2026-12-14** when the Groq
+rows were added). Nothing here is scraped from a blog, an aggregator, or a
 "pricing comparison" site. If a provider changes a price, the constant in
 `models.ts` is wrong and this file is the receipt.
 
