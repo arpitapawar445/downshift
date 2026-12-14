@@ -6,6 +6,18 @@ import { MODELS, PROVIDERS } from "@/lib/engine/models";
 import { TASK_LABELS, TASK_TYPES, TIER_LABELS } from "@/lib/engine/types";
 import { SITE } from "@/lib/site";
 
+function RepoDoc({ name }: { name: string }) {
+  if (!SITE.github) return <span className="text-text">{name}</span>;
+  return (
+    <a
+      href={`${SITE.github}/blob/main/${name}`}
+      className="underline decoration-dotted underline-offset-4 hover:text-text"
+    >
+      {name}
+    </a>
+  );
+}
+
 export const metadata: Metadata = {
   title: "How the maths works",
   description:
@@ -131,12 +143,7 @@ export default function MethodologyPage() {
           means tier 3, “cheapest that works” means tier 2. The scale is deliberately coarse
           — the point is a defensible ordering backed by public leaderboards, not a
           made-up benchmark score. Each placement and its source is in{" "}
-          <a
-            href={`${SITE.github}/blob/main/MODEL_TIERS.md`}
-            className="underline decoration-dotted underline-offset-4 hover:text-text"
-          >
-            MODEL_TIERS.md
-          </a>
+          <RepoDoc name="MODEL_TIERS.md" />
           .
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-4">
@@ -154,12 +161,7 @@ export default function MethodologyPage() {
           standard list prices checked {SITE.pricesCheckedAt}. Cache-read, cache-write and
           batch rates are per provider, not guessed. Every number traces to an official
           page listed in{" "}
-          <a
-            href={`${SITE.github}/blob/main/PRICING_SOURCES.md`}
-            className="underline decoration-dotted underline-offset-4 hover:text-text"
-          >
-            PRICING_SOURCES.md
-          </a>
+          <RepoDoc name="PRICING_SOURCES.md" />
           .
         </p>
 
