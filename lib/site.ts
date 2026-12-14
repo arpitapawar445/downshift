@@ -1,4 +1,6 @@
-const REPO = (process.env.NEXT_PUBLIC_REPO_URL ?? "").replace(/\/+$/, "");
+const REPO = (
+  process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/arpitapawar445/downshift"
+).replace(/\/+$/, "");
 
 export const SITE = {
   name: "Downshift",
@@ -6,8 +8,8 @@ export const SITE = {
   description:
     "Paste your LLM workload and see the cheapest models that still clear your quality bar, plus the caching, batch and routing savings you are leaving on the table. Free, no login.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
-  // Optional: only linked when a real repository URL is configured, so a deploy
-  // never ships a dead "view the source" link.
+  // Defaults to the submission repository; override with NEXT_PUBLIC_REPO_URL.
+  // Links render only while this is non-empty.
   github: REPO,
   pricesCheckedAt: "2026-12-12",
 };

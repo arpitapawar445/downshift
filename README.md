@@ -10,6 +10,7 @@ nothing is counted twice.
 
 | Submission link | |
 | --- | --- |
+| Repository | https://github.com/arpitapawar445/downshift |
 | Live deploy | _pending — deploy with the steps below and put the URL here_ |
 | Demo video | _pending — 2-minute walkthrough: intake → report → share → lead_ |
 
@@ -70,6 +71,7 @@ That is deliberate: the AI is a convenience, not the product.
 | `RESEND_API_KEY` | no | Transactional email. Unset ⇒ lead saved, UI says email is not configured. |
 | `EMAIL_FROM` | no | Default `Downshift <reports@downshift.app>`. |
 | `NEXT_PUBLIC_SITE_URL` | production | Used in emails, canonical URLs and OG metadata. |
+| `NEXT_PUBLIC_REPO_URL` | no | Repository used by the "view the source" links. Defaults to the submission repo. |
 | `IP_HASH_SALT` | recommended | Salt for IP hashing. A dev default exists; set a real one in production. |
 
 No secret is ever imported into a client component. The only `NEXT_PUBLIC_`
