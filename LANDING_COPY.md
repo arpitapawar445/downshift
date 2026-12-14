@@ -37,6 +37,23 @@ report, with its assumptions, not in the hero.
 "Get started" would be a promise about nothing. "Calculate" is accurate and
 forgettable — the user does not want a calculation, they want the answer.
 
+## Social proof (mocked)
+
+> "We were about to move our whole support bot onto a cheaper model on vibes.
+> This gave us the number and the one assumption to test first."
+> — **Priya N., Head of Engineering, Series B SaaS**
+
+> "The receipt panel is the first cost estimate I could forward to finance
+> without rewriting it."
+> — **Marco D., CTO, seed-stage dev tools**
+
+> "It told us we were already lean. That was worth more than a fake 40%."
+> — **Platform lead, unnamed company**
+
+These three are **mocked for layout purposes** and are labelled as such wherever
+they appear. The product has no real customers yet, and inventing them would be
+the same failure as inventing a price.
+
 ## Section: five levers
 
 **H2:** Five levers, applied in one order

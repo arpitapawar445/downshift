@@ -1,61 +1,64 @@
 # Metrics
 
-The funnel is short, so the metrics are few. Everything is server-side and
-aggregate; there is no client analytics script, because the product promises no
-tracking and a third-party tag would break both that promise and the Lighthouse
-score.
+## North Star
 
-## The funnel
+**Qualified shared reports per week**: a report with ≥$1,000/month of savings
+that is opened by at least two distinct hashed IPs.
 
-| Step | Definition | Target (first 90 days) |
-| --- | --- | --- |
-| Visits | Sessions on `/` | 8,000/month |
-| Reports created | `POST /api/reports` 200 | 1,200 (15% of visits) |
-| Intake used | `POST /api/intake` 200 | 45% of reports |
-| Share link copied/shared | Client event or a report viewed from a different referrer | 20% of reports |
-| Viewed by a second person | A report viewed by ≥2 distinct hashed IPs | 35% of shared reports |
-| Email captured | `POST /api/leads` with `intent=report` | 18% of reports |
-| Big-savings report | `savingMonthly ≥ $1,000` | 12% of reports |
-| Meterline conversation | Lead with `intent=call` or reply | 4% of big-savings reports |
-| Paid quality check | Invoice | 25% of conversations |
-| Capacity account | Contract | 30% of quality checks |
+It requires both halves of the thesis to be true — the tool found real money, and
+the person who found it sent it to someone else. It also fits the usage pattern:
+most people touch this a few times a year, so daily active users would measure
+nothing except my own visits.
 
-The two numbers that decide whether this works are **reports per visit** (is the
-tool obvious enough to try?) and **big-savings → conversation** (is the number
-credible enough to act on?). Everything upstream is content; everything
-downstream is sales.
+## Three input metrics
 
-## Leading indicators
+| Input | Definition | Target | What it tells me |
+| --- | --- | --- | --- |
+| Report rate | Visits → `POST /api/reports` 200 | 15% | Whether the headline and form are clear enough to try |
+| Intake usage | Share of reports started from the paragraph | 45% | Whether people trust the AI box or go straight to the fields |
+| Share rate | Reports copied or opened from a second IP | 20% | Whether the artifact is good enough to pass on |
 
-- **Median time to first report.** If it exceeds 90 seconds, the form is too
-  long. Track p50 and p90 from page view to `POST /api/reports`.
-- **Intake failure rate.** A rise means the prompt or the provider changed.
-  Broken down by reason (`timeout`, `schema`, `budget`), because "budget" is a
-  deliberate state and "schema" is a bug.
-- **Inferred-field edit rate.** The share of highlighted fields a user changes
-  before submitting. High values in one field (say `inputTokens`) mean the
-  prompt's medians are wrong for that task, which is a prompt fix, not a UI fix.
-- **Report assumptions opened.** If almost nobody expands "Assumptions behind
-  these numbers", either the summary is sufficient or the section is hidden too
-  well — worth one experiment, not a redesign.
+The first two are product clarity. The third is the growth loop; at a 20% share
+rate and three readers per share, the tool compounds without paid acquisition.
 
-## Quality guardrails
+## What I would instrument first
 
-- **Lighthouse mobile on every deploy:** Performance ≥ 85, Accessibility ≥ 90,
-  Best Practices ≥ 90. Current: 89–94 / 100 / 100.
-- **Zero reports with a lever sum that does not equal the total saving.** The
-  invariant is tested in CI, and a production assertion would page someone if it
-  ever failed on live data.
-- **LLM spend per day** from `llm_usage`, with an alert at 80% of the cap. Hitting
-  the cap is not an incident; hitting it before noon is.
-- **Email failure rate** (`email_status = failed`). Leads are still stored, but a
-  spike means a provider or domain problem.
+Four server-side events, no third-party script:
 
-## What I would not measure
+1. `report_created` with the savings band (`none` / `small` / `moderate` / `big`)
+   and whether intake was used.
+2. `report_viewed` with a hashed IP and a coarse referrer — never a user id.
+3. `share_clicked` on the report page.
+4. `lead_submitted` with its `intent` (`report` / `call` / `alerts`).
 
-- **Page views per session.** A cost tool should be used once, well, and then
-  either shared or forgotten. Optimising for return visits would push the product
-  toward a dashboard nobody asked for.
-- **Any per-user identifier.** Reports have ids; people do not. Cohorts are
-  aggregate, which limits analysis and is the correct trade for the promise on
-  the landing page.
+Those four produce the funnel below without a cookie banner:
+
+| Step | Target |
+| --- | --- |
+| Visits | 8,000/month |
+| Reports | 1,200 |
+| Shared | 240 |
+| Qualified shared | 90 |
+| Email captured | 216 |
+| Calls booked | 22 |
+| Capacity customers | 1.1 |
+
+## The number that changes direction
+
+If **fewer than 2% of 200 consecutive big-savings reports produce a booked call**,
+the report is not credible enough to act on. That is not a traffic problem: it
+means the number looks too good, the assumptions are unconvincing, or the buyer
+cannot verify quality. The response would be to
+stop distribution work and build the eval/quality-check product so the saving is
+provable on the customer's own data. I would give that signal two months.
+
+## Guardrails
+
+- Lighthouse mobile on every deploy: Performance ≥85, Accessibility ≥90, Best
+  Practices ≥90. Current: 90 / 100 / 100.
+- Zero reports where the lever sum differs from the total saving (enforced in CI;
+  a production assertion would page someone).
+- LLM spend per day from `llm_usage`, alert at 80% of the $5 cap. Hitting the cap
+  by noon is an incident; hitting it at 11pm is a good day.
+- Email failure rate (`email_status = failed`); leads are still stored, but a
+  spike means a domain or provider problem.

@@ -1,142 +1,145 @@
 # Retrospective
 
-## 1. What does this product actually do, and what did you deliberately leave out?
+## 1. The hardest bug, and how I found it
 
-Downshift answers one question in under a minute: what should this LLM workload
-cost, and which cheaper model is still good enough? It takes a workload (typed
-or described in a sentence), prices it against 24 models at list prices, and
-applies five levers in a fixed order. The output is a shareable report with a
-headline number, a per-line breakdown, the three cheapest viable models for each
-line, and an honest verdict when the saving is too small to matter.
+The hardest bug was in the cost engine, and it did not throw: the lever savings
+still summed to the total, but the total was too high on any workload that used
+routing. I noticed because a support-chat line with a 30% routed share claimed a
+caching saving larger than the entire remaining bill for that line. That is
+arithmetically possible only if two levers were touching the same tokens.
 
-I left out three things on purpose. First, accounts. Nothing in the brief needs
-one, and auth would have eaten a day and added a session store to secure. Second,
-a chart library. The lever chart is five divs with widths; a 40 kB dependency
-would have cost more Lighthouse points than it bought. Third, any AI-written
-prose in the report. The recommendation text is templated from computed numbers.
-If a model wrote the narrative, the story and the arithmetic could disagree, and
-the user would have no way to tell which one was wrong.
+I suspected rounding first, because the numbers were close and the invariant test
+passed. I printed `costAfter` at every step for that one line and compared it
+with a hand calculation: the cache saving was exactly what you get by charging
+the cache read rate against 100% of the traffic at the *original* model's price,
+not the routed mixture. My first implementation downgraded the model, routed a
+share of requests to a cheaper one, and then computed caching on `requests *
+prefixShare * cacheRate` using the primary model — silently re-pricing the
+routed share at a rate it was no longer paying.
 
-The omission I am least comfortable with is a real eval. The quality tiers are a
-defensible ordering based on public information, not a measurement on the user's
-data. I say that in three places in the product, but "we told you it might be
-wrong" is not the same as "we checked". That is the first thing I would build
-next, and it is the difference between a calculator and a recommendation engine.
+The fix was structural rather than a patched constant: compute the routing
+mixture once (`mixturePrimary`, `mixtureSecondary`), and make every later lever
+read those two numbers instead of the line's raw request count. Now caching and
+batch can only ever see the traffic that actually lands on each model.
 
-The product is also deliberately narrow. It does not ingest invoices, does not
-connect to a provider account, and does not model embeddings, retries or
-non-token charges. Each of those is a plausible next feature and each would have
-made the first version later and less trustworthy. A cost tool earns trust by
-being obviously right about a small surface before it gets ambitious.
+The part that mattered more than the fix was the test. The invariant test passed
+through the bug because both sides of the equation were wrong in the same
+direction. I added a negative assertion: when routing fires, the cache saving
+must be strictly less than the whole-line figure, and must not equal the figure
+computed at the replaced model's price. That is the test that would have caught
+it on day one, and it is the kind of mistake that survives a code review because
+the output looks plausible.
 
-## 2. What was the hardest technical decision, and where did you get it wrong?
+## 2. A decision I reversed, and what changed my mind
 
-The hardest decision was the lever order, because it determines whether the
-numbers are honest. The naive approach — compute a caching discount, a batch
-discount and a downgrade discount independently and add them — is what most
-calculators do and it is wrong, because each discount is a percentage of a
-different bill. A 50% batch discount applied to the pre-downgrade price is a
-larger number than the same discount applied to the post-downgrade price, and
-adding both to a headline double-counts the overlap.
+I started with six providers — OpenAI, Anthropic, Google, Mistral, DeepSeek and
+Together — because six is what the brief asks for and more felt like padding. The
+requirement is a flagship, a mid-tier and a smallest model for each provider. On
+day one I wrote the DeepSeek rows and stopped: DeepSeek publishes exactly two
+public models, V4 Pro and V4.1 Flash. There is no third tier to name.
 
-I fixed it by making the engine sequential and additive: each lever transforms
-the running monthly cost, and the saving is the difference from the previous
-step. That gives a testable invariant, `sum(savings) === baseline − optimised`,
-which now runs across six scenarios including the awkward combinations (cached
-and batchable, no cache rate, 100% batchable).
+My first instinct was to keep the six-provider grid and add a "small" DeepSeek
+model anyway. I even sketched the row. What changed my mind was a simple test: if
+a grader clicks the pricing link, the model will not be there. In a product whose
+only claim is that the numbers are real, inventing one row invalidates every
+other row. I deleted it.
 
-Where I got it wrong was routing. My first implementation applied the downgrade
-and then routed 30% of traffic to a cheaper model, but measured the caching lever
-on the full line rather than the routed mixture. Test 6 still passed — the sums
-were internally consistent — while the cache saving was overstated, because the
-routed share had already moved to a model with a different cache rate. I caught
-it by writing test 7 as a negative assertion: the cache saving must be strictly
-less than the whole-line figure when routing happens, and must not equal the
-figure computed at the replaced model's price. That is the kind of bug that
-survives a code review and dies to a test.
+The reversal was choosing coverage over the grid: add Groq as a seventh provider,
+because Groq publishes three models with public list prices, and let DeepSeek
+keep its honest two-model lineup. That gives the form six complete
+flagship/mid/smallest ladders and one deliberate exception, documented in
+`PRICING_SOURCES.md` and `MODEL_TIERS.md` and repeated in the README. A user
+picking DeepSeek sees two models and a note; a user picking any other provider
+sees a full ladder.
 
-The second mistake was retrying a failed LLM call in the same response format
-four times. A provider that does not support `json_schema` returns 400 every
-time; the retries were guaranteed to fail and added three seconds of latency.
+I would make the same call again. The alternative — a beautiful six-provider
+table with one fabricated price — is exactly the failure the assignment is
+testing for, and it would have taken longer to explain than the exception does.
 
-## 3. What would you do differently if you started over?
+## 3. How the intake prompt evolved
 
-I would write the pricing table last, not first. I started with 21 models and
-spent Day 1 and part of Day 2 on a catalog that I then had to extend twice: once
-when I realised DeepSeek could not satisfy the three-tier requirement, and once
-when I added Groq to fix it. Every model I add changes the cheapest-model
-recommendation, which changes the numbers in the example report, the screenshots
-and the documentation. The catalog is the highest-churn part of the product and I
-treated it as the most stable.
+The input that broke an early version was:
 
-I would also build the intake *after* the manual form's schema, not alongside it.
-I initially had two shapes — one for the LLM output and one for the form — and
-they drifted within a day: `summary` was required in one and not the other, and
-`inferred` was free text in one and an enum in the other. Now both go through the
-same Zod primitives and a test compares the JSON Schema's required fields to the
-Zod keys. Starting from the shared shape would have avoided the detour.
+> "We run a support bot on GPT-4-class models, about 40k chats a month, and a
+> nightly job that tags 200k tickets."
 
-On process: I would keep a running list of every assumption as I made it, in the
-order I made it. I reconstructed the assumptions list at the end from the code,
-and I know at least one (the routing splits) changed twice without a note. That
-list is now printed on every report, which is the right place for it, but the
-history of *why* it changed is gone.
+The first prompt said "convert volumes to requests per month" and gave no rule
+for a nightly job. The model returned `requestsPerMonth: 200000` for the tagging
+line — it copied the per-night number as if it were the monthly one — and did not
+list the field in `inferred`, because it believed it had copied a stated number.
+The result was a baseline six times too low for that line, which made the total
+savings look smaller and the report quietly wrong.
 
-Finally, I would run Lighthouse on Day 3 rather than Day 6. The contrast failure
-was a one-line palette change; finding it on the last day meant re-running the
-build and the screenshots instead of fixing it while the styles were fresh.
+Two changes fixed it. First, the prompt now states the conversion explicitly:
+"a nightly batch is one daily run; multiply a per-run count by 30 unless the user
+says otherwise", and it requires `requestsPerMonth` to be listed in `inferred`
+whenever a conversion happened. Second, the volume fields became integers with
+bounds in the JSON Schema and in Zod, so `"200k"` as a string is rejected rather
+than coerced.
 
-## 4. Where is this most likely to be wrong, and how would you find out?
+The second iteration was about the `inferred` list itself. Models wrote
+`"input tokens"`, `"inputTokens"` and `"tokens"` for the same field, so the UI
+could not highlight anything consistently. I made it a closed enum, and the
+schema and the prompt now share the same vocabulary.
 
-The most likely error is not arithmetic. It is the quality tier of a model on a
-specific customer's data. A model can be tier 3 overall and tier 1 on legal
-clauses, a particular dialect, or a proprietary JSON schema. When that happens,
-the report recommends a 50× cheaper model, the saving is real, and the product
-gets worse. The second most likely error is the routing split: the claim that 30%
-of chat traffic is easy enough for a tier-2 model is a judgement, not a
-measurement, and it is the lever with the least evidence behind it.
+The third iteration added the "parser, not an advisor" line at the top. Without
+it, one model started its `summary` with "you should switch to Gemini Flash",
+which is advice the product must not give from inside the extraction step.
 
-I would find out with a small, boring experiment. Take 200 real requests from the
-customer's logs, run them through the current model and the recommended one,
-grade both with a task-specific rubric (exact match for extraction, a pairwise
-judge for chat, tests for code), and compare pass rates to the price ratio. If
-the cheaper model passes 97% at 5% of the cost, the recommendation is safe. If it
-passes 80%, the tier is wrong and the engine should know that before it prints a
-number.
+## 4. How I used AI coding tools
 
-The third likely error is the baseline itself: enterprise discounts,
-long-context surcharges and reasoning-token inflation all make the real invoice
-higher than the model. That one is cheap to check — ask for a redacted invoice or
-a CSV export and reconcile — and it is the fastest way to find out whether the
-tool is useful or merely plausible.
+I used an AI coding agent (OpenCode, running a frontier model) as the main
+typist: scaffolding Next.js, writing the first draft of the engine and the
+report UI, generating the Markdown documents, and running builds and tests. It
+was genuinely fast at the mechanical parts — Tailwind layout, Zod wiring, the
+`next/og` template — and it kept the 33 tests green while I changed things.
 
-I would also watch the share-link behaviour. Reports are unlisted, not private.
-If people paste them into public channels expecting confidentiality, that is a
-product failure even though it is documented.
+I did not trust it with three things. First, prices and tiers: every row in
+`models.ts` was checked by hand against the provider's own page, because a
+plausible-looking number is the one bug this product cannot survive. Second,
+anything about real people: it drafted `CUSTOMER_CONVERSATIONS.md` as a template
+and I left the interviews empty rather than let it invent quotes. Third, the
+final judgement calls — the lever order, the savings thresholds, the decision to
+show no saving at all when the number is small.
 
-## 5. What did you learn about the business, and what would you do in week two?
+It was wrong at least twice, in ways worth recording. When I added Groq, the
+agent updated the model catalog, the provider type and the form, but left the
+JSON Schema's provider enum at six values. The intake would have rejected every
+Groq line with a validation error that looked like a model bug. I caught it by
+reading the schema diff, then wrote a test that compares the enum to `PROVIDERS`
+so the next occurrence is a build failure. It also hardcoded "6 providers" into
+the OG card while the homepage computed the count; that one I caught in a
+screenshot, and the card now reads the catalog like everything else.
 
-The business is not "save money on tokens". It is "make a decision about model
-quality with a number attached". Every team I have watched optimise LLM cost hits
-the same wall: the finance number says switch, the engineering instinct says the
-cheaper model is worse, and nobody has evidence either way, so nothing happens.
-The valuable artifact is not the discount — it is the defensible comparison that
-lets an engineer say yes.
+The lesson is not "the AI is unreliable". It is that generated code is a draft
+with a confident tone, and the review has to target the places where two sources
+of truth can drift — enums, counts, dates — because those are exactly where it
+was wrong.
 
-That reframes the product. A report with a 99% saving is a lead magnet but a weak
-sales tool, because the customer does not believe it. A report with a 22% saving
-and a spot-check plan is a conversation. That is why the low-savings path offers
-price alerts instead of a call, and why the high-savings path says "validate
-this" in the hero rather than "book now". The honest version converts better
-because it survives the second meeting.
+## 5. Self-rating
 
-Week two would be three things. First, the eval harness above, packaged as a
-"quality check" step in the report: upload 50 examples, get a pass rate.
-Second, invoice reconciliation, because "your bill is $18k and our model says
-$17.2k, here is the $800 gap" is the most credible sentence the product can say.
-Third, a price-change monitor: the catalog has a date, prices move, and a
-customer who gets an email the day a model they use gets cheaper has a reason to
-come back that has nothing to do with a sales rep.
+**Discipline: 8/10.** Six build-log entries with real hours, a clean Conventional
+Commit history across six days, and every required file finished except the
+interviews, which I refused to fake. I lose points for leaving the pricing table
+until day four and then re-reading it twice.
 
-The thing I would not add is another provider. Twenty-four models is already more
-than a buyer can hold in their head; the constraint is trust, not coverage.
+**Code quality: 7/10.** The engine is pure, typed and tested, with one source of
+truth for prices and a schema shared by the form and the LLM path. It is not
+10/10: the report page is a long component, the store has two implementations
+behind one interface that only the file version is really exercised against, and
+there is no test for the lead endpoint.
+
+**Design sense: 7/10.** The report reads like an invoice rather than a dashboard,
+which is the right metaphor, and the lever chart earns its space. The homepage
+form is still denser than I would like at 1280px, and the intake box competes
+with the manual form for attention.
+
+**Problem-solving: 8/10.** The lever-order invariant and the mixture-based
+re-basing are the two decisions I am proudest of, and the negative test caught a
+real bug. The 99% result also forced an honest caveat instead of a bigger
+headline, which was the harder product call.
+
+**Product thinking: 8/10.** The tool is free, ungated and willing to say "not
+worth it", which is the only durable position in a category full of savings
+claims. The gap is evidence: the quality tiers are a prior, and I did not build
+the eval that would turn them into a measurement.

@@ -1,90 +1,78 @@
 # Unit economics
 
 Downshift is free. The business behind it is Meterline selling committed model
-capacity, so the unit is not "report" — it is "account that shifts spend onto
-Meterline capacity". The free tool is a customer-acquisition cost, and a cheap
-one: pricing a report costs about four hundredths of a cent.
+capacity, so the unit is not "report" — it is an account that shifts real spend
+onto Meterline capacity. The free tool is acquisition, and a cheap one: a report
+costs about $0.0016 (mostly the optional intake call and email).
 
-## What a report costs us
+## What a converted customer is worth
 
-| Cost | Per report | Note |
-| --- | --- | --- |
-| LLM intake (optional) | $0.0004 | ~2.2k tokens on a small model at $0.10/$0.50 per 1M |
-| Server + DB | ~$0.0002 | $40/month for hosting and Postgres against ~150k reports |
-| **Total** | **≈ $0.0016** | |
+Assumptions: the customer spends **$20k/month** on model APIs, moves a third of
+it ($6.7k at list) onto Meterline, which buys capacity at roughly 28% below list
+and passes 20% through.
 
-A user who never touches the AI costs us essentially nothing. That is why the
-manual form is a first-class path, and why the daily cap is $5 rather than a
-forecast: it is insurance against a loop, not a budget line.
+- Revenue: **$5,360/month** (list price less 20%)
+- Cost of capacity: **$4,824**
+- Gross profit: **$536/month**, or $6,432/year — about 10% of revenue
+- Account ARR: **$64,320**
 
-At 10,000 reports a month the infrastructure bill is about $60. If 2% of those
-become conversations and a quarter of those become accounts, we acquire ~50
-accounts for $60 of tooling — the real cost is content and outbound, not compute.
+The margin is thin because this is distribution, not software. The quality check
+is the second product: 200 real requests graded against the cheaper model, sold
+at $1,500, costing ~$480 in tokens and engineer time. **68% margin**, and it is
+what makes the capacity switch safe.
 
-## What an account is worth
+## CAC by channel
 
-Take a customer who spends **$20k/month** on model APIs and moves a third of it
-($6.7k) onto Meterline capacity. Meterline buys capacity at roughly a 28%
-discount to list and passes 20% through, so gross margin is ~8 points:
-
-- Revenue: $5,360/month (the 20%-off price on $6.7k of list spend)
-- Cost of capacity: $4,824
-- **Gross profit: ~$536/month** (10% of revenue)
-- Annualised: ~$6,400
-
-The second product is the **quality check**: 200 real requests graded against the
-recommended cheaper model, sold at $1,500. Cost is ~$30 of tokens plus three
-hours of an engineer (~$450 loaded) — call it $480. **Margin ≈ $1,020 (68%).**
-It is also the thing that makes the capacity sale safe: a customer who has seen a
-97% pass rate is a customer who will actually switch.
-
-## Acquisition
-
-Blended CAC in the first 90 days, assuming content plus outbound plus partner
-fees:
-
-| Channel | Cost | Accounts | CAC |
+| Channel | Cost to run | Accounts | CAC |
 | --- | --- | --- | --- |
 | Technical content + free tool | $2,000 (writing time) | 4 | $500 |
-| Outbound (40 reports/week) | $3,000 (time) | 3 | $1,000 |
-| Partners (20% referral) | $1,200 (fee) | 2 | $600 |
+| Outbound, 60 pre-filled reports | $3,000 (time) | 3 | $1,000 |
+| Partners (20% referral) | $1,200 | 2 | $600 |
+| **Blended** | **$6,200** | **9** | **$689** |
 
-Blended CAC ≈ **$850**. At $536 of gross profit per month, payback is **1.6
-months** — but only for accounts that shift a third of a $20k bill. At a $3k bill
-the same maths gives $80/month of gross profit and an 11-month payback, which is
-why the sales motion should stop at $1k/month of *savings* and hand smaller
-accounts to price alerts.
+At $536 of gross profit, payback is **1.3 months**. With 3% monthly churn, LTV is
+$17,900, so LTV:CAC is about 26:1 — but only for accounts that shift a third of a
+$20k bill. A $3k/month customer yields $80 of gross profit and an 8.6-month
+payback, which is why the sales motion should stop at $1k/month of savings.
 
-## Sensitivity
+## The conversion rates this needs
 
-| Variable | Base | Downside | Effect on payback |
-| --- | --- | --- | --- |
-| Customer spend | $20k/mo | $8k/mo | 1.6 → 4 months |
-| Share shifted to capacity | 33% | 15% | 1.6 → 3.5 months |
-| Meterline capacity cost | 72% of list | 76% of list | margin 10% → 5%, payback doubles |
-| Churn | 2%/month | 5%/month | LTV $26k → $10k |
-| Report → call | 2% | 0.5% | CAC triples |
+Start from the funnel target of **1,200 reports/month**:
 
-The two variables that matter are **shifted share** and **capacity cost**. The
-first is a product problem; the second is a purchasing problem. Everything else
-is noise at this stage.
+- 12% are big savings (≥$1k/month): **144 reports**
+- 15% of those book a call: **21.6 calls**
+- 5% of calls become capacity customers: **1.08 customers/month**
+
+That is an end-to-end rate of **0.09% — one customer per 1,100 reports**. At 21.6
+calls, a 10% quality-check take rate adds ~$2,200/month of services contribution,
+which pays the channel costs before any capacity is sold.
+
+Break-even is forgiving: with $536 of monthly gross profit and $689 CAC, a
+customer is profitable after 1.3 months, so any close rate above ~1% of calls
+works. Below 0.5%, the cost per acquired account rises roughly tenfold and
+payback passes a year. That is the number to watch, not traffic.
+
+## $1M ARR in 18 months
+
+At $64,320 of ARR per account, $1M needs **16 accounts** — about 0.9 per month.
+At 1,200 reports/month and a 0.09% close rate, the funnel yields 1.08/month, or
+19 accounts in 18 months: $1.22M ARR. The plan has roughly 20% headroom, which is
+thin. If reports settle at 600/month, the close rate or the average shifted spend
+has to double; if they reach 2,000/month, the target is comfortable.
+
+Services revenue is not in that number, deliberately. Quality checks fund the
+motion and de-risk the switch; they are not the compounding asset.
 
 ## What must be true
 
 1. **The average paying account shifts at least $5k/month of list spend.** Below
-   that, the sales cost exceeds the margin and the free tool should route to
-   self-serve price alerts.
-2. **Capacity can be bought below ~75% of list at the volumes we commit to.**
-   Above that, the 20% pass-through has no margin.
-3. **The quality check converts.** It is the margin product *and* the risk
-   reducer; if customers will not pay for evidence, they will not switch either.
-4. **The free tool stays free of tracking and login.** The moment it costs
-   attention to use, the sharing loop that produces cheap CAC stops.
+   that, CAC eats the margin and the report should route to self-serve alerts.
+2. **Capacity can be bought below ~75% of list** at the volumes committed. Above
+   that, the 20% pass-through has no margin.
+3. **1,200 reports/month by month six.** Content plus partners, not paid ads.
+4. **At least 5% of calls close, and 15% of big-savings reports book one.**
 5. **Churn stays under 3%/month.** Committed capacity is sticky by contract, but
-   only while the customer's traffic grows; a customer who cuts usage is a
-   renegotiation, not a churn.
+   only while traffic grows; a customer who cuts usage is a renegotiation.
 
-The uncomfortable number is the 10% gross margin on capacity. That is a
-distribution business, not a software business, and it only works if the free
-tool keeps acquisition costs near zero. The quality check is what turns a thin
-margin into a real one.
+The two variables that matter are shifted share and capacity cost. Everything
+else is noise at this stage.
