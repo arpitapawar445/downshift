@@ -106,6 +106,34 @@ still offer a complete flagship / mid / smallest ladder. This is a deliberate
 choice to keep every price real rather than filling DeepSeek's empty slot with
 an invented model. `PRICING_SOURCES.md` records the same reasoning.
 
+## Sources for each placement
+
+Each tier is the vendor's own model card (context, modality, tool calling,
+structured output) plus the benchmark family for that task. The per-model vendor
+URL is in `PRICING_SOURCES.md`; the ordering evidence is:
+
+| Task | Source read | What it was used for |
+| --- | --- | --- |
+| Chat | LMArena (lmarena.ai) pairwise leaderboard | Preference ordering between releases, not a score |
+| Classification / extraction | IFEval (instruction following) + vendor JSON-mode docs | Whether a small model can follow a closed schema |
+| Summarisation | LMArena long-context subset + vendor context limits | Quality at 10k–100k token inputs |
+| Code | SWE-bench Verified and LiveCodeBench public results | Whether a model ships working code, not snippets |
+| RAG | BEIR retrieval benchmarks + vendor context and citation docs | Answering from retrieved text without inventing |
+| Agentic | τ-bench (tool-use) + vendor function-calling docs | Multi-step reliability, where errors compound |
+
+Where the evidence is thin, the placement is a judgment and is flagged here:
+
+- **Muse Spark Open 816B** — open weights, thin independent chat evidence. Tier 3
+  at chat, tier 4 at code/RAG based on its benchmark profile. The row most likely
+  to be wrong.
+- **Groq Qwen3.8 27B** — no independent benchmark at this size and date. Tier 3
+  across the board from the Qwen family's published evaluations, discounted one
+  step for size.
+- **Ministral 3 8B code** — tier 1 is a judgement from its price and size, not a
+  failed benchmark. No public code eval was available.
+- **GLM-5.3 agentic** — tier 3 assumes reliable tool calling from the vendor docs;
+  I did not run a multi-step test.
+
 ## Routing splits
 
 Routing assumes that a share of traffic in a task is easy enough for a model one
