@@ -27,6 +27,11 @@ const VERDICT: Record<Verdict, { chip: string; headline: string; sub: string }> 
 export function SavingsHero({ totals }: { totals: ReportTotals }) {
   const copy = VERDICT[totals.verdict];
   const saving = totals.savingMonthly;
+  // A $13/month bill can be "87% cheaper" and still save $11. Leading with the
+  // percentage there is technically true and practically misleading, so the
+  // small-savings case leads with the verdict and states the dollars instead.
+  const isSmall = totals.verdict === "small";
+  const showPercent = saving >= 1 && !isSmall;
 
   return (
     <section aria-labelledby="headline" className="grain">
@@ -43,12 +48,14 @@ export function SavingsHero({ totals }: { totals: ReportTotals }) {
             id="headline"
             className="mt-5 text-4xl font-semibold leading-[1.03] tracking-tight sm:text-5xl"
           >
-            {saving >= 1 ? (
+            {showPercent ? (
               <>
                 Cut{" "}
                 <span className="num text-lime">{pct(totals.savingPct)}</span> of your
                 LLM bill.
               </>
+            ) : saving >= 1 ? (
+              <>{copy.headline}.</>
             ) : (
               <>You are already running lean.</>
             )}
@@ -57,13 +64,17 @@ export function SavingsHero({ totals }: { totals: ReportTotals }) {
             {saving >= 1
               ? `That is ${usd(saving)} a month, or ${usd(
                   totals.savingAnnual,
-                )} a year — without changing what your product does.`
+                )} a year — ${
+                  isSmall
+                    ? "real, but not worth a migration."
+                    : "without changing what your product does."
+                }`
               : copy.sub}
           </p>
-          {saving >= 1 && (
+          {showPercent && (
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-faint">{copy.sub}</p>
           )}
-          {saving >= 1 && totals.savingPct >= 85 && (
+          {showPercent && totals.savingPct >= 85 && (
             <p className="mt-4 max-w-xl rounded-lg border border-warn/25 bg-warn/5 px-3 py-2 text-[13px] leading-relaxed text-warn">
               A number this large rests on one assumption: that the cheaper model still
               clears your bar. Spot-check 100 real requests before you switch. If quality

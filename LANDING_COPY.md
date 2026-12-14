@@ -91,8 +91,10 @@ $1,000/month of headroom, a 20-minute call is usually worth it.
 - **High savings caveat:** "A number this large rests on one assumption: that the
   cheaper model still clears your bar. Spot-check 100 real requests before you
   switch."
-- **Small saving:** "Close to efficient already." → "The remaining savings are
-  real but small. We would rather tell you that than invent a bigger number."
+- **Small saving:** "Close to efficient already." → "That is $11.80 a month, or $142
+  a year — real, but not worth a migration." The percentage is deliberately *not*
+  the headline: "87% cheaper" on a $13 bill is technically true and practically
+  misleading.
 - **No saving:** "You are running lean." → price alerts, no call.
 - **Lead form, big:** "Send it to myself, and loop in Meterline"
 - **Lead form, small:** "Tell me when prices drop for this stack"
