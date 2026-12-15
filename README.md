@@ -181,6 +181,14 @@ npm run build && npm run start
 npx lighthouse http://localhost:3000 --only-categories=performance,accessibility,best-practices,seo
 ```
 
+Same audit against the deployed URL (**https://downshift-gray.vercel.app**),
+Lighthouse mobile, 15 Dec 2026, six runs: Accessibility 100, Best Practices 100
+and SEO 100 on every run; Performance **87–95 across the five warm runs**
+(LCP 0.9–1.2 s, TBT 250–650 ms, CLS 0). The first run after a period of
+inactivity scored 72 (TBT 1.4 s) — a Vercel serverless cold start, stated here
+rather than dropped. Run it a couple of times: free-tier Vercel from India to
+`iad1` has real jitter.
+
 How the scores are protected: server components for everything except the form,
 no chart library, no web fonts, no third-party scripts, explicit labels on every
 control, `aria-live` on async status, visible focus rings, and a contrast floor
