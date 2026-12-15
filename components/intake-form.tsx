@@ -27,6 +27,7 @@ type FormLine = WorkloadLine & { inferred?: string[]; resolvedNote?: string };
 interface InferredMeta {
   summary?: string;
   count: number;
+  rules?: boolean;
 }
 
 let idCounter = 0;
@@ -171,7 +172,13 @@ export function IntakeForm() {
         body: JSON.stringify({ description }),
       });
       const payload = (await response.json()) as
-        | { ok: true; lines: FormLine[]; summary?: string }
+        | {
+            ok: true;
+            lines: FormLine[];
+            summary?: string;
+            source?: "model" | "rules";
+            notice?: string;
+          }
         | { ok: false; message: string; details?: string[] };
 
       if (!response.ok || !payload.ok) {
@@ -185,8 +192,9 @@ export function IntakeForm() {
       const extracted = payload.lines.map(toFormLine);
       setLines(extracted);
       setAiNotice({
-        summary: payload.summary,
+        summary: payload.notice ?? payload.summary,
         count: extracted.reduce((total, line) => total + (line.inferred?.length ?? 0), 0),
+        rules: payload.source === "rules",
       });
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch {
@@ -269,7 +277,8 @@ export function IntakeForm() {
               />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <p id="ai-help" className="text-xs text-faint">
-                  Sent to a small model only to parse it. Never used for prices.
+                  A small model only extracts these fields, never prices. No model
+                  configured? A labelled rule-based fallback does the same job.
                 </p>
                 <button
                   type="button"
@@ -307,10 +316,15 @@ export function IntakeForm() {
                   role="status"
                   className="mt-3 rounded-lg border border-lime/30 bg-lime/5 px-3 py-2 text-[13px] text-lime-soft"
                 >
+                  {aiNotice.rules && (
+                    <p className="mb-1 text-[11px] uppercase tracking-wide text-warn">
+                      Rule-based fallback · no model used
+                    </p>
+                  )}
                   <p>
                     {aiNotice.summary ?? "We read your description."}{" "}
                     {aiNotice.count > 0
-                      ? `${aiNotice.count} ${aiNotice.count === 1 ? "value was" : "values were"} inferred — check the highlighted fields before calculating.`
+                      ? `${aiNotice.count} ${aiNotice.count === 1 ? "value was" : "values were"} filled in from your wording — check the highlighted fields before calculating.`
                       : "Everything matched what you wrote."}
                   </p>
                 </div>
