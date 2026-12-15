@@ -163,12 +163,14 @@ those boundaries to say "not worth a sales call" instead of inventing urgency.
 
 ## The intake
 
-One LLM call, one job: paragraph → validated rows. The client sends
+One endpoint, one job: paragraph → validated rows. The client sends
 `{ description }`; the route enforces, in order:
 
-1. **Configured?** No key → 503 with a friendly message. No call is attempted.
+1. **Length** — 15–1,200 characters (400 with a specific message).
 2. **Rate limit** — 6/hour and 20/day per hashed IP (fixed windows).
-3. **Length** — 15–1,200 characters.
+3. **No key configured?** A labelled rule-based parser (`lib/intake/heuristic.ts`)
+   fills the same schema-validated rows and returns `source: "rules"`. No
+   network call, no spend, and the UI shows "Rule-based fallback · no model used".
 4. **Daily budget** — `llm_usage` for today `< DAILY_LLM_CAP_USD` (default $5).
 5. **Call** — OpenAI-compatible `chat/completions`, `json_schema` first, then
    `json_object`, 12s timeout, at most four attempts total.
@@ -176,6 +178,15 @@ One LLM call, one job: paragraph → validated rows. The client sends
    mid-tier + `resolvedNote`.
 7. **Meter** — write token counts and cost to `llm_usage` even when validation
    failed, because the tokens were still spent.
+8. **Fallback** — if the model failed at any step, the rule-based parser gets
+   one shot, labelled `source: "rules"` with the failure reason; if it cannot
+   find a workload either, the specific error is returned and the manual form
+   is untouched.
+
+The rule-based parser splits sentences into clauses, looks for task keywords,
+counts, token sizes, quality language and model/provider names, validates
+against the same Zod schema, and marks every defaulted field in `inferred`.
+It never sees or produces prices.
 
 The model never sees prices. The prompt is in `PROMPTS.md` and generated in
 `lib/intake/prompt.ts`.
@@ -225,8 +236,8 @@ Details and the exact command are in `README.md`.
 | --- | --- |
 | Postgres down | API returns 500; UI shows "we could not calculate". No partial writes. |
 | Email provider down | Lead is stored with `email_status = failed`; the UI shows the share link instead of claiming an email was sent. |
-| LLM down / slow | Intake falls back with a specific message; manual form unaffected. |
-| LLM returns garbage | Rejected by schema; nothing enters the engine. |
+| LLM down / slow / no key | Labelled rule-based fallback (or an error with the reason); manual form unaffected. |
+| LLM returns garbage | Rejected by schema; fallback tried, then a specific error — nothing unvalidated enters the engine. |
 | Budget exhausted | 429 with an explanation; manual form unaffected. |
 | Unknown model in a stored report | `requireModel` throws at read time, which would 500 a report. Accepted: reports are written by the same catalog version. A migration would re-price old reports. |
 

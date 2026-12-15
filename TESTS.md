@@ -1,7 +1,7 @@
 # Tests
 
 ```bash
-npm test            # vitest run — 33 tests, 3 files
+npm test            # vitest run — 40 tests, 4 files
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint .
 ```
@@ -9,8 +9,9 @@ npm run lint        # eslint .
 CI runs all three (`.github/workflows/ci.yml`) on every push and pull request.
 
 The suite is deliberately split by *kind* of risk: the engine (money), the
-schemas (untrusted input), and the intake wiring (drift between prompt, JSON
-Schema and Zod). There are no snapshot tests and no tests of React internals —
+schemas (untrusted input), the intake wiring (drift between prompt, JSON
+Schema and Zod), and the rule-based intake fallback (parsing without a model).
+There are no snapshot tests and no tests of React internals —
 they would not catch a wrong number, which is the only failure that matters here.
 
 ## Engine — 17 tests (`tests/engine.test.ts`)
@@ -88,6 +89,22 @@ Test 28 exists because of a real bug: Groq was added as a seventh provider and
 the JSON Schema enum still had six values. Validation would have rejected every
 Groq line with no obvious symptom. The test now makes that a build failure.
 
+## Rule-based intake fallback — 7 tests (`tests/heuristic.test.ts`)
+
+| # | Test | What it proves |
+| --- | --- | --- |
+| 34 | Concrete sentence → valid line with the stated volume | "40k chats", "2k token prompt", "400 output tokens", model and cache hint all honoured |
+| 35 | Two kinds of work → two lines | Sentence splitting does not collapse a mixed workload |
+| 36 | Explicit quality language maps to the bar | "must stay frontier" → `frontier`, "whatever is cheapest" → `cheapest` |
+| 37 | Picks a real catalog model on its own provider | "Gemini 3.8 Flash" resolves to a `google` model, never another provider's |
+| 38 | Every line passes `intakeLineSchema` | The fallback cannot emit a shape the model path would be rejected for |
+| 39 | Refuses text with no workload | "hello there" is an error, not a fabricated line |
+| 40 | Defaulted fields are all marked `inferred` | The user can see exactly what the parser guessed |
+
+Tests 34 and 37 caught real bugs during development: splitting on every full stop
+broke "GPT-6.2" and "Gemini 3.8" into two sentences, and a loose "output"
+context window mislabelled a prompt-token figure as output tokens.
+
 ## What is *not* tested, and why
 
 - **The LLM itself.** There is no eval suite against a live model. A unit test
@@ -119,3 +136,7 @@ Groq line with no obvious symptom. The test now makes that a build failure.
    risk" copy render correctly at the extreme.
 7. A $3/month workload to confirm the low-savings path offers price alerts, not
    a sales call.
+8. The deployed URL (Vercel + Neon): `/api/health` reports `storage: "postgres"`,
+   a two-line POST to `/api/reports` returns an id that renders at `/r/<id>`,
+   both OG/Twitter images return `image/png`, and `/api/intake` with no model key
+   returns `200` with `source: "rules"` and two schema-valid lines.

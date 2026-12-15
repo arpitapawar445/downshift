@@ -134,6 +134,19 @@ intake box can be hidden and remembered as hidden in `localStorage`.
   `"inputTokens"` and `"tokens"` for the same field, so the UI could not
   highlight anything. It is now a closed enum, validated like every other field.
 
+## No model configured: the rule-based fallback
+
+The live demo runs without an `LLM_API_KEY`, and the brief asks for graceful
+fallback. In that case — or when the model fails — `lib/intake/heuristic.ts`
+parses the same paragraph without a prompt at all: it splits sentences, matches
+task keywords (chat, summarisation, classification, RAG, code, agentic), pulls
+counts ("40k chats"), token sizes, quality language ("must stay frontier" /
+"cheapest") and provider/model names, then fills every missing field with a
+per-task default. The result is returned with `source: "rules"` and a visible
+"Rule-based fallback · no model used" label, passes the same Zod validation as
+model output, and marks every guessed field `inferred`. It cannot see or state
+prices, so it cannot corrupt the arithmetic.
+
 ## Deliberately not in the prompt
 
 - **No few-shot examples.** They add ~600 tokens per call and bias extraction

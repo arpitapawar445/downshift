@@ -10,8 +10,9 @@ nothing is counted twice.
 
 | Submission link | |
 | --- | --- |
+| Live deploy | **https://downshift-gray.vercel.app** |
+| Example report | https://downshift-gray.vercel.app/r/k7w07b6m8q |
 | Repository | https://github.com/arpitapawar445/downshift |
-| Live deploy | _pending — deploy with the steps below and put the URL here_ |
 | Demo video | _pending — 2-minute walkthrough: intake → report → share → lead_ |
 
 ![The intake page, with the plain-English box above the manual form](docs/home.png)
@@ -85,7 +86,7 @@ npm run build      # production build
 npm run start      # serve the build
 npm run lint       # eslint (Next core-web-vitals + typescript)
 npm run typecheck  # tsc --noEmit
-npm test           # vitest, 33 tests
+npm test           # vitest, 40 tests
 npm run db:init    # apply data/schema.sql to DATABASE_URL
 ```
 
@@ -129,6 +130,10 @@ argued in [MODEL_TIERS.md](MODEL_TIERS.md).
 - The model never sees prices and never writes the report.
 - Output is constrained by a strict JSON Schema and re-validated with Zod. A
   failure is shown to the user and the manual form is untouched.
+- With no model key configured (as on the live demo) or when the model fails,
+  a labelled rule-based parser fills the same `Workload` shape, returns
+  `source: "rules"` and the form shows "Rule-based fallback · no model used".
+  It passes the same Zod validation and never touches prices.
 - Every guessed field is listed in `inferred` and highlighted in the form; a
   field the user stated is not flagged.
 - Input is capped at 1,200 characters, output at 1,400 tokens, calls at
